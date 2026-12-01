@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>养花种草 Plantime</title>
+<style>
+:root{
+  --ink:#2E5D4E;
+  --ink-soft:#5C8A76;
+  --line:#2C7B99;
+  --accent:#F2A541;
+  --panel:#FFFFFF;
+  --panel-2:#F4FBF4;
+  --line-soft:rgba(44,123,153,.32);
+  --font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ctrl-size:42px;
+  --stroke:#2C7B99;
+  --w1:#C7ECFC;
+  --w2:#7FCEF2;
+  --w3:#5FB8E8;
+  --pot1:#EBD8BE;
+  --pot2:#D8BF9C;
+  --pot3:#C4A67F;
+  --soil1:#9A7550;
+  --soil2:#7C5B3A;
+  --soil3:#63462B;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:linear-gradient(158deg,#F0FAF0 0%,#F0FAF0 38%,#E6F4E9 38%,#E6F4E9 72%,#DCEFD9 72%);
+  color:var(--ink);
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.app{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  height:100vh;
+  height:100dvh;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  padding:12px 12px 14px;
+}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  flex:none;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  min-height:66px;
+}
+.brand{display:flex;align-items:center;gap:8px;}
+.brand-icon{
+  width:32px;height:40px;flex:none;
+}
+.brand-icon svg{width:100%;height:100%;display:block;}
+.brand-txt{display:flex;flex-direction:column;line-height:1;}
+.brand-cn{font-size:23px;font-weight:800;letter-spacing:1px;color:var(--ink);}
+.brand-en{font-family:var(--mono);font-size:12px;color:var(--line);margin-top:4px;letter-spacing:2px;}
+.top-right{display:flex;align-items:center;gap:9px;padding-top:3px;}
+.wallet{
+  position:relative;
+  width:92px;height:38px;
+  font-size:16px;font-weight:800;color:#1B5E78;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.wallet svg{width:92px;height:38px;position:absolute;}
+.wallet span{
+  position:absolute;left:71.875%;top:50%;transform:translate(-50%,-50%);
+  z-index:1;text-align:center;white-space:nowrap;
+}
+.wallet.pulse{transform:scale(1.14);}
+.gear-btn{
+  border:none;background:transparent;padding:0;cursor:pointer;
+  width:30px;height:30px;flex:none;
+}
+.gear-btn svg{width:100%;height:100%;display:block;}
+
+/* ============ 舞台 ============ */
+.stage{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.side-btn{
+  position:absolute;
+  top:51.5%;
+  transform:translateY(-50%);
+  width:66px;
+  border:none;background:transparent;padding:0;cursor:pointer;
+  display:flex;justify-content:center;align-items:center;
+  color:var(--ink);z-index:8;
+}
+.side-btn:active{transform:translateY(-50%) scale(.94);}
+.side-btn svg{width:var(--ctrl-size);height:var(--ctrl-size);display:block;}
+.side-btn span{
+  position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  font-size:14px;font-weight:700;letter-spacing:1px;white-space:nowrap;
+}
+.side-left{left:0;}
+.side-right{right:0;}
+.side-btn .shop-alert{
+  position:absolute;top:2px;right:7px;left:auto;
+  width:15px;height:15px;line-height:1;
+  color:#fff;background:var(--accent);
+  font-size:10px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+  opacity:0;transform:scale(.3);pointer-events:none;z-index:9;
+  transition:opacity .25s,transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.side-btn .shop-alert.show{opacity:1;transform:scale(1);}
+
+.hourglass{
+  position:relative;
+  transform:scale(1.8);
+  transform-origin:center center;
+  width:200px;
+  height:313px;
+}
+.hg-svg{display:block;width:200px;height:313px;overflow:visible;}
+.part-img{pointer-events:none;}
+.part-icon-img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;}
+.wallet > .part-icon-img{position:absolute;inset:0;}
+.side-btn > .part-icon-img{width:var(--ctrl-size);height:var(--ctrl-size);}
+.dur-btn > .part-icon-img{width:22px;height:11px;}
+/* 波浪水面：底层 5.5s 平移，第二层由 inline style 覆盖为 7.5s 反向 */
+.wave-path{animation:waveDrift 5.5s ease-in-out infinite;}
+@keyframes waveDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(-24px)}}
+
+.mode-wrap{
+  position:absolute;
+  left:50%;top:calc(17% - 15px);
+  transform:translate(-50%,-50%) scale(.5);
+  width:193.5px;   /* 46.5 + 5 + 142 */
+  display:flex;align-items:center;gap:5px;
+  z-index:6;
+}
+.mode-pill,.mode-pill::before,.mode-thumb,.reset-btn,.reset-btn::before{
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+}
+.mode-pill{
+  --cut:12px;
+  position:relative;
+  width:142px;height:46.5px;
+  box-sizing:border-box;padding:2px;
+  background:var(--stroke);
+  display:flex;align-items:stretch;
+  overflow:hidden;
+}
+.mode-pill::before{--cut:10px;content:'';position:absolute;inset:2px;background:var(--panel);}
+.mode-thumb{
+  --cut:10px;
+  position:absolute;top:2px;left:2px;
+  width:60%;height:calc(100% - 4px);
+  background:var(--stroke);
+  transition:transform .32s cubic-bezier(.4,0,.2,1);
+}
+.mode-pill[data-mode="down"] .mode-thumb{transform:translateX(61.97%);}
+.mode-opt{
+  position:relative;z-index:1;
+  flex:1 1 0;border:none;background:transparent;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:800;
+  color:var(--stroke);padding:0;
+  transition:flex-grow .32s cubic-bezier(.4,0,.2,1),color .3s;
+}
+.mode-opt.active{flex-grow:1.5;color:#fff;}
+.opt-short{display:none;}
+.mode-opt:not(.active) .opt-full{display:none;}
+.mode-opt:not(.active) .opt-short{display:inline;}
+.dur-btn{
+  position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);
+  display:none;
+  border:none;background:transparent;padding:0;cursor:pointer;
+  width:32px;height:46.5px;color:var(--stroke);
+  flex-direction:column;align-items:center;justify-content:center;
+}
+.mode-wrap[data-mode="down"] .dur-btn{display:flex;}
+.dur-arrow{width:22px;height:9px;display:block;flex:none;}
+.reset-btn{
+  --cut:13.6px;
+  position:relative;
+  border:none;background:var(--stroke);
+  width:46.5px;height:46.5px;flex:none;cursor:pointer;
+  color:var(--stroke);padding:2px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+}
+.reset-btn::before{--cut:11.6px;content:'';position:absolute;inset:2px;background:var(--panel);}
+.reset-btn svg{position:relative;z-index:1;width:50%;height:50%;display:block;}
+.reset-btn:active{color:#fff;}
+.reset-btn:active::before{background:var(--stroke);}
+.dur-note{
+  font-size:8px;font-weight:700;color:var(--stroke);white-space:nowrap;
+  line-height:1.1;margin:1px 0;
+}
+
+/* 时间 */
+.time-panel{
+  position:absolute;
+  left:50%;top:calc(37% - 20px);
+  transform:translate(-50%,-50%);
+  width:90%;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  z-index:4;pointer-events:none;text-align:center;
+}
+.time-row{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  line-height:1.1;pointer-events:auto;cursor:pointer;
+}
+.time-label{font-weight:700;color:var(--stroke);transition:font-size .42s cubic-bezier(.22,1,.36,1),opacity .42s;}
+.time-num{
+  font-family:var(--mono);
+  font-variant-numeric:tabular-nums;
+  font-weight:800;color:var(--stroke);letter-spacing:1px;
+  text-shadow:0 0 8px rgba(255,255,255,.85);
+  transition:font-size .42s cubic-bezier(.22,1,.36,1),opacity .42s;
+}
+/* 放大行 / 缩小行的稳态 */
+.time-row.big .time-num{font-size:clamp(20.8px,7.2vw,32px);opacity:1;}
+.time-row.big .time-label{font-size:11.2px;opacity:1;}
+.time-row.small .time-num{font-size:9.6px;opacity:.8;}
+.time-row.small .time-label{display:none;}
+/* 切换动画 */
+@keyframes rowGrow{
+  from{transform:translate(0,14px) scale(.68);opacity:.3}
+  to{transform:translate(0,0) scale(1);opacity:1}
+}
+@keyframes rowShrink{
+  from{transform:translate(0,-12px) scale(1.28);opacity:1}
+  to{transform:translate(0,0) scale(1);opacity:.82}
+}
+.time-row.grow{animation:rowGrow .42s cubic-bezier(.22,1,.36,1);}
+.time-row.shrink{animation:rowShrink .42s cubic-bezier(.22,1,.36,1);}
+
+/* 播放键 */
+.neck-btn{
+  position:absolute;
+  left:50%;top:51.5%;
+  /* 反向缩放，与侧边按钮同尺寸 */
+  transform:translate(-50%,-50%) scale(.5556);
+  width:var(--ctrl-size);height:var(--ctrl-size);aspect-ratio:1;
+  border:none;background:transparent;padding:0;cursor:pointer;
+  z-index:7;color:var(--stroke);
+}
+.neck-btn svg{width:100%;height:100%;display:block;}
+
+/* 水滴 */
+.drops{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:3;}
+.drop{
+  position:absolute;left:50%;
+  width:8px;height:13px;margin-left:-4px;
+  background:linear-gradient(112deg,var(--w1) 0 42%,var(--w3) 42%);
+  clip-path:polygon(4px 0,7.2px 5.2px,8px 8.45px,4px 13px,0 8.45px,0.8px 5.2px);
+  filter:drop-shadow(0 1px 1px rgba(44,123,153,.32));
+  animation:dropFall 1.25s cubic-bezier(.35,0,.85,.55) forwards;
+  will-change:top,opacity;
+}
+.has-drop-img .drop{
+  background-image:var(--drop-img);
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  clip-path:none;filter:none;
+}
+
+.wallet .wallet-drop{
+  position:absolute;left:25.9px;top:19px;
+  margin-left:-4.5px;margin-top:-6px;
+  color:var(--stroke);
+}
+@keyframes dropFall{
+  0%{top:51%;opacity:0}
+  10%{opacity:1}
+  80%{opacity:1}
+  100%{top:84%;opacity:0}
+}
+
+/* 叹号 */
+.alert-bubble{
+  position:absolute;left:72%;top:70%;
+  width:26px;height:26px;
+  color:#fff;background:var(--accent);
+  font-size:16px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+  cursor:pointer;opacity:0;transform:scale(.3);
+  transition:opacity .3s,transform .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;z-index:6;
+}
+.alert-bubble.show{opacity:1;transform:scale(1);pointer-events:auto;animation:bubblePulse 1.5s ease-in-out infinite;}
+@keyframes bubblePulse{0%,100%{filter:drop-shadow(0 2px 4px rgba(44,123,153,.4))}50%{filter:drop-shadow(0 2px 10px rgba(44,123,153,.8))}}
+
+/* ============ 弹层 ============ */
+.scrim{
+  position:fixed;inset:0;
+  background:rgba(24,70,85,.32);
+  opacity:0;pointer-events:none;transition:opacity .3s;z-index:40;
+}
+.scrim.show{opacity:1;pointer-events:auto;}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;
+  max-width:460px;margin:0 auto;
+  max-height:80vh;max-height:80dvh;
+  background:var(--panel);
+  border-top:3px solid var(--line);
+  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%,0 16px);
+  transform:translateY(104%);
+  transition:transform .34s cubic-bezier(.4,0,.2,1);
+  z-index:50;display:flex;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.sheet.open{transform:translateY(0);}
+.sheet-head{
+  flex:none;display:flex;align-items:center;gap:10px;
+  padding:16px 20px 10px;border-bottom:1.5px solid var(--line-soft);
+}
+.sheet-title{flex:1;font-size:19px;font-weight:800;letter-spacing:1px;color:var(--ink);}
+.sheet-close{
+  border:1.6px solid var(--line);background:var(--panel-2);
+  color:var(--line);font-family:inherit;font-size:13px;font-weight:800;
+  padding:6px 14px;cursor:pointer;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+.sheet-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 24px;}
+
+/* tabs */
+.tabs{
+  position:sticky;top:-14px;z-index:6;
+  display:flex;gap:8px;padding:14px 0;margin:-14px 0 0;
+  background:var(--panel);
+}
+.tab{
+  flex:1;border:none;background:var(--panel-2);
+  box-shadow:inset 0 0 0 1.6px var(--line);
+  color:var(--line);font-family:inherit;font-size:14px;font-weight:800;
+  padding:9px 0;cursor:pointer;transition:all .2s;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+.tab.active{background:var(--line);color:#fff;}
+
+/* 卡片 */
+.card{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel);
+  box-shadow:inset 0 0 0 1.5px var(--line-soft);
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  padding:10px 12px;margin-bottom:9px;
+  transition:box-shadow .2s,background .2s;
+}
+.card.current{box-shadow:inset 0 0 0 2px var(--line);background:var(--panel-2);}
+.card-thumb{width:56px;height:56px;flex:none;display:block;background:transparent;}
+.card-info{flex:1;min-width:0;}
+.card-name{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:3px;}
+.card-sub{font-size:11px;color:var(--ink-soft);line-height:1.4;}
+.stage-cycle{cursor:pointer;user-select:none;}
+.stage-cycle:hover{color:var(--line);text-decoration:underline;}
+.stage-dots{display:flex;gap:4px;margin-top:5px;}
+.dot{width:14px;height:6px;background:var(--panel-2);box-shadow:inset 0 0 0 1.4px var(--line);}
+.dot.on{background:var(--line);}
+.card-btn{
+  flex:none;border:none;background:var(--line);
+  color:#fff;font-family:inherit;font-size:12px;font-weight:800;
+  padding:8px 13px;cursor:pointer;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+  display:flex;align-items:center;gap:3px;transition:transform .12s;white-space:nowrap;
+}
+.card-btn:active{transform:scale(.94);}
+.card-btn.ghost{background:var(--panel-2);color:var(--line);box-shadow:inset 0 0 0 1.6px var(--line);}
+.card-btn.locked{background:var(--panel-2);color:var(--ink-soft);box-shadow:inset 0 0 0 1.5px var(--line-soft);}
+.card-btn:disabled{opacity:.6;cursor:default;}
+.card-actions{display:flex;gap:6px;flex:none;}
+.card-actions .card-btn{padding:8px 10px;}
+.droplet{width:9px;height:12px;background:currentColor;clip-path:polygon(50% 0,90% 40%,100% 65%,50% 100%,0 65%,10% 40%);}
+
+/* 图鉴 */
+.dex-card{
+  background:var(--panel);
+  box-shadow:inset 0 0 0 1.5px var(--line-soft);
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  padding:12px 14px;margin-bottom:10px;
+}
+.dex-head{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.dex-thumb{width:48px;height:48px;flex:none;display:block;}
+.dex-name{font-size:16px;font-weight:800;color:var(--ink);}
+.dex-stage{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.dex-row{display:flex;gap:8px;font-size:12px;line-height:1.6;padding:3px 0;border-top:1px solid var(--line-soft);}
+.dex-row:first-of-type{border-top:none;}
+.dex-k{flex:none;width:44px;color:var(--ink-soft);font-weight:800;}
+.dex-v{flex:1;color:var(--ink);}
+.empty-tip{text-align:center;color:var(--ink-soft);font-size:13px;padding:36px 0;line-height:1.8;}
+
+/* 设置 */
+.set-block{margin-bottom:18px;}
+.set-h{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:10px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{
+  border:none;background:var(--panel-2);color:var(--line);
+  box-shadow:inset 0 0 0 1.6px var(--line);
+  font-family:inherit;font-size:13px;font-weight:800;
+  padding:8px 14px;cursor:pointer;transition:all .2s;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+.chip.active{background:var(--line);color:#fff;}
+.custom-row{display:flex;align-items:center;gap:8px;margin-top:12px;}
+.num-input{
+  flex:1;min-width:0;border:none;background:var(--panel-2);
+  box-shadow:inset 0 0 0 1.6px var(--line);
+  color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;
+  padding:9px 12px;outline:none;
+  -webkit-appearance:none;appearance:textfield;
+}
+.num-input::-webkit-inner-spin-button,.num-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+.set-note{font-size:11px;color:var(--ink-soft);line-height:1.7;margin-top:10px;}
+.set-row{
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line-soft);padding:11px 0;font-size:14px;
+}
+.set-row:last-child{border-bottom:none;}
+.set-row .muted{font-size:12px;color:var(--ink-soft);}
+.set-row.clickable{cursor:pointer;}
+.set-row.clickable:active{opacity:.6;}
+.stat-value{font-family:var(--mono);font-size:20px;font-weight:800;color:var(--line);margin-top:6px;}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);
+  background:var(--line);color:#fff;
+  font-size:13px;font-weight:800;padding:10px 22px;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;
+  z-index:99;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+@media (prefers-reduced-motion:reduce){
+  .wave-path,.drop,.alert-bubble.show,.time-row.grow,.time-row.shrink{animation:none!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <button class="gear-btn" id="gearBtn" aria-label="设置">
+        <svg data-part="gear" viewBox="0 0 30 30" fill="none" stroke="#2C7B99" stroke-width="1.6" stroke-linejoin="miter">
+          <polygon points="13,1 17,1 18.5,5.5 22,3.5 25.5,7 23.5,10.5 28,12 28,18 23.5,19.5 25.5,23 22,26.5 18.5,24.5 17,29 13,29 11.5,24.5 8,26.5 4.5,23 6.5,19.5 2,18 2,12 6.5,10.5 4.5,7 8,3.5 11.5,5.5" fill="#C7ECFC"/>
+          <polygon points="15,9 21,15 15,21 9,15" fill="#2C7B99"/>
+          <polygon points="15,9 15,21 9,15" fill="#7FCEF2"/>
+        </svg>
+      </button>
+      <div class="brand-icon" aria-hidden="true">
+        <svg data-part="brand" viewBox="0 0 34 42" fill="none" stroke="#2C7B99" stroke-width="2" stroke-linejoin="miter">
+          <polygon points="17,2 28,18 28,27 17,40 6,27 6,18" fill="#C7ECFC"/>
+          <polygon points="17,2 17,40 6,27 6,18" fill="#7FCEF2"/>
+          <polygon points="17,11 24,23 17,31 10,23" fill="#FFFFFF"/>
+          <polygon points="17,11 17,31 10,23" fill="#C7ECFC"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <div class="brand-cn">养花种草</div>
+        <div class="brand-en">PlanTime</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="wallet" id="wallet">
+        <svg data-part="wallet" viewBox="0 0 92 38" fill="none" stroke="#2C7B99" stroke-width="1.8" stroke-linejoin="miter">
+          <polygon points="13.9,2 78.1,2 89.1,13 89.1,25 78.1,36 13.9,36 2.9,25 2.9,13" fill="#C7ECFC"/>
+          <polygon points="13.9,2 43.1,2 43.1,36 13.9,36 2.9,25 2.9,13" fill="#7FCEF2" opacity=".5"/>
+        </svg>
+        <!-- 钱包水滴：完全复用商店 .droplet（形状/颜色同款），仅静止并定位到钱包原水滴中心 -->
+        <i class="droplet wallet-drop" aria-hidden="true"></i>
+        <span id="coinCount">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <button class="side-btn side-left" id="shopBtn" aria-label="商店">
+      <svg data-part="shop" viewBox="0 0 50 50" fill="none" stroke="#2C7B99" stroke-width="2" stroke-linejoin="miter">
+        <polygon points="15,2 35,2 48,15 48,35 35,48 15,48 2,35 2,15" fill="#C7ECFC"/>
+        <polygon points="15,2 30,2 30,48 15,48 2,35 2,15" fill="#7FCEF2" opacity=".5"/>
+        <polygon points="10,21 25,12 40,21" fill="#FFFFFF" stroke="#2C7B99" stroke-width="1.8"/>
+        <polygon points="14,23 36,23 36,38 14,38" fill="#FFFFFF" stroke="#2C7B99" stroke-width="1.8"/>
+        <polygon points="22,38 22,29 28,29 28,38" fill="#2C7B99"/>
+      </svg>
+      <span>商店</span>
+      <span class="shop-alert" id="shopAlert">!</span>
+    </button>
+    <button class="side-btn side-right" id="dexBtn" aria-label="图鉴">
+      <svg data-part="dex" viewBox="0 0 50 50" fill="none" stroke="#2C7B99" stroke-width="2" stroke-linejoin="miter">
+        <polygon points="15,2 35,2 48,15 48,35 35,48 15,48 2,35 2,15" fill="#C7ECFC"/>
+        <polygon points="15,2 30,2 30,48 15,48 2,35 2,15" fill="#7FCEF2" opacity=".5"/>
+        <polygon points="25,17 9,13 9,36 25,40" fill="#FFFFFF" stroke="#2C7B99" stroke-width="1.8"/>
+        <polygon points="25,17 41,13 41,36 25,40" fill="#FFFFFF" stroke="#2C7B99" stroke-width="1.8"/>
+        <path d="M25 17 V40" stroke="#2C7B99" stroke-width="1.8"/>
+      </svg>
+      <span>图鉴</span>
+    </button>
+
+    <div class="hourglass" id="hourglass">
+      <svg class="hg-svg" viewBox="0 0 300 470" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <clipPath id="clipTop">
+            <path d="M 50 26 H 250 C 268 26 272 44 272 60 V 148 C 272 202 214 228 160 244 H 140 C 86 228 28 202 28 148 V 60 C 28 44 32 26 50 26 Z"/>
+          </clipPath>
+          <clipPath id="clipBot">
+            <path d="M 140 244 H 160 C 214 260 272 286 272 340 V 428 C 272 446 268 462 250 462 H 50 C 32 462 28 446 28 428 V 340 C 28 286 86 260 140 244 Z"/>
+          </clipPath>
+          <!-- 内缩遮罩-->
+          <mask id="maskTop" maskUnits="userSpaceOnUse" x="20" y="18" width="260" height="235">
+            <path d="M 50 26 H 250 C 268 26 272 44 272 60 V 148 C 272 202 214 228 160 244 H 140 C 86 228 28 202 28 148 V 60 C 28 44 32 26 50 26 Z"
+                  fill="#FFFFFF" stroke="#000000" stroke-width="12"/>
+          </mask>
+          <mask id="maskBot" maskUnits="userSpaceOnUse" x="20" y="238" width="260" height="232">
+            <path d="M 140 244 H 160 C 214 260 272 286 272 340 V 428 C 272 446 268 462 250 462 H 50 C 32 462 28 446 28 428 V 340 C 28 286 86 260 140 244 Z"
+                  fill="#FFFFFF" stroke="#000000" stroke-width="12"/>
+          </mask>
+          <!-- 繁花光晕-->
+          <filter id="plantEdge" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="GLOW_A"/>
+            <feFlood flood-color="#E8E8E8" flood-opacity="0.85" result="WHT_G"/>
+            <feComposite in="WHT_G" in2="GLOW_A" operator="in" result="GLOW"/>
+            <feMerge><feMergeNode in="GLOW"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 水体：只保留两层波浪水面，不再绘制上部蓝色背景填充 -->
+        <g id="partWaterInline">
+          <g clip-path="url(#clipTop)" mask="url(#maskTop)">
+            <g id="waterWaves">
+              <path class="wave-path"
+                    d="M -30 96 Q 0 80 30 96 T 90 96 T 150 96 T 210 96 T 270 96 T 330 96 L 330 270 L -30 270 Z"
+                    fill="var(--w2)" opacity="0.92"/>
+              <path class="wave-path"
+                    d="M -30 106 Q 0 92 30 106 T 90 106 T 150 106 T 210 106 T 270 106 T 330 106 L 330 270 L -30 270 Z"
+                    fill="var(--w3)" opacity="0.55"
+                    style="animation-duration:7.5s;animation-direction:reverse;"/>
+            </g>
+          </g>
+        </g>
+        <image id="partWaterImg" class="part-img" x="26" y="26" width="248" height="218" preserveAspectRatio="xMidYMid meet" style="display:none"/>
+
+        <!-- 花盆 -->
+        <g id="partPotInline">
+          <path d="M 140 244 H 160 C 214 260 272 286 272 340 V 428 C 272 446 268 462 250 462 H 50 C 32 462 28 446 28 428 V 340 C 28 286 86 260 140 244 Z"
+                fill="var(--pot1)" mask="url(#maskBot)"/>
+          <g clip-path="url(#clipBot)" mask="url(#maskBot)">
+            <polygon points="28,340 150,244 150,462 28,462" fill="var(--pot2)" opacity="0.45"/>
+            <polygon points="150,244 272,340 272,462 150,462" fill="var(--pot3)" opacity="0.32"/>
+            <polygon points="28,340 150,244 150,340" fill="var(--pot2)" opacity="0.25"/>
+            <polygon points="150,244 272,340 150,340" fill="var(--pot1)" opacity="0.4"/>
+          </g>
+        </g>
+        <image id="partPotImg" class="part-img" x="26" y="244" width="248" height="218" preserveAspectRatio="xMidYMid meet" style="display:none"/>
+
+        <!-- 土壤-->
+        <g id="partSoilInline" mask="url(#maskBot)">
+          <path d="M 28 462 L 28 414 L 66 400 L 112 410 L 150 398 L 192 408 L 234 398 L 272 412 L 272 462 Z"
+                fill="var(--soil1)"/>
+          <polygon points="28,414 66,400 112,410 96,462" fill="var(--soil2)" opacity="0.65"/>
+          <polygon points="112,410 150,398 192,408 150,462" fill="var(--soil3)" opacity="0.45"/>
+          <polygon points="192,408 234,398 272,412 272,462 150,462" fill="var(--soil2)" opacity="0.6"/>
+        </g>
+        <image id="partSoilImg" class="part-img" x="28" y="398" width="244" height="64" preserveAspectRatio="xMidYMid meet" style="display:none"/>
+
+        <!-- 植物-->
+        <g id="plantSlot" transform="translate(150,398)"></g>
+
+        <!-- 休息 -->
+        <text id="restText" x="150" y="434" text-anchor="middle" dominant-baseline="middle"
+              style="font-family:inherit;font-size:18px;font-weight:800;fill:#FFFFFF;display:none">休息中</text>
+
+        <!-- 外轮廓 -->
+        <g id="partFrameInline" fill="none" stroke="var(--stroke)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 50 26 H 250"/>
+          <path d="M 50 26 C 32 26 28 44 28 60 V 148 C 28 202 86 228 140 244"/>
+          <path d="M 250 26 C 268 26 272 44 272 60 V 148 C 272 202 214 228 160 244"/>
+          <path d="M 140 244 C 86 260 28 286 28 340 V 428 C 28 446 32 462 50 462"/>
+          <path d="M 160 244 C 214 260 272 286 272 340 V 428 C 272 446 268 462 250 462"/>
+          <path d="M 50 462 H 250"/>
+        </g>
+        <image id="partFrameImg" class="part-img" x="0" y="0" width="300" height="470" preserveAspectRatio="xMidYMid meet" style="display:none"/>
+      </svg>
+
+      <div class="mode-wrap" id="modeWrap">
+        <button class="reset-btn" id="resetBtn" aria-label="重置计时">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter">
+            <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/>
+            <polygon points="20.5,2 20.5,10 12.5,10" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <div class="mode-pill" id="modePill" data-mode="up">
+          <span class="mode-thumb"></span>
+          <button class="mode-opt active" data-mode="up"><span class="opt-full">正计时</span><span class="opt-short">正</span></button>
+          <button class="mode-opt" data-mode="down"><span class="opt-full">倒计时</span><span class="opt-short">倒</span></button>
+        </div>
+        <button class="dur-btn" id="durBtn" aria-label="倒计时时长设置">
+          <svg data-part="durUp" class="dur-arrow" viewBox="0 0 22 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter">
+            <polygon points="11,1 20,10 2,10" fill="#C7ECFC"/>
+            <polygon points="11,1 20,10 11,10" fill="#7FCEF2"/>
+          </svg>
+          <span class="dur-note" id="downNote">25分</span>
+          <svg data-part="durDown" class="dur-arrow" viewBox="0 0 22 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter">
+            <polygon points="11,10 2,1 20,1" fill="#C7ECFC"/>
+            <polygon points="11,10 20,1 11,1" fill="#7FCEF2"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="time-panel" id="timePanel">
+        <div class="time-row big" id="timerRow"><span class="time-label" id="timerLabel">累计</span><span class="time-num" id="timerVal">00:00:00</span></div>
+        <div class="time-row small" id="clockRow"><span class="time-label">当前</span><span class="time-num" id="clockVal">00:00:00</span></div>
+      </div>
+
+      <button class="neck-btn" id="playBtn" aria-label="暂停或开始">
+        <svg viewBox="0 0 60 60">
+          <g id="partPlayBaseInline">
+            <polygon points="18,3 42,3 57,18 57,42 42,57 18,57 3,42 3,18" fill="#C7ECFC" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/>
+            <polygon points="18,3 30,3 30,57 18,57 3,42 3,18" fill="#7FCEF2" opacity=".55"/>
+          </g>
+          <image id="partPlayBaseImg" class="part-img" x="0" y="0" width="60" height="60" preserveAspectRatio="xMidYMid meet" style="display:none"/>
+          <g id="playIcon"></g>
+        </svg>
+      </button>
+
+      <div class="drops" id="drops"></div>
+      <div class="alert-bubble" id="alertBubble">!</div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-head">
+    <div class="sheet-title" id="sheetTitle">商店</div>
+    <button class="sheet-close" id="sheetClose">关闭</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="parts.config.js"></script>
+<script>
+/* ============================================================
+   数据层
+============================================================ */
+const SPECIES = [
+  { id:'oxalis', name:'三叶酢浆草', genus:'酢浆草科 酢浆草属', alias:'酸酸草、三叶酸、酸味草',
+    meaning:'幸运、璀璨的心、爱国', unlock:0 },
+  { id:'sunflower', name:'向日葵', genus:'菊科 向日葵属', alias:'朝阳花、转日莲、日头花',
+    meaning:'沉默的爱、忠诚、光辉', unlock:5 },
+  { id:'tulipa', name:'郁金香', genus:'百合科 郁金香属', alias:'洋牡丹、草麝香',
+    meaning:'爱的表白、高贵、永恒', unlock:5 },
+  { id:'yellowpeach', name:'黄桃', genus:'奶科 蛙属', alias:'根本没有这种...',
+    meaning:'你只是怕了', unlock:6,
+    stageNames:['奶蛋', '奶蛙', '捧腹', '蛙群'] },
+  { id:'blackcat', name:'黑猫', genus:'猫科 猫属', alias:'煤球、可溶于阴影之物',
+    meaning:'手慢无', unlock:6,
+    stageNames:['一团', '一只', '一滩', '一堆'] }
+];
+
+const SKINS = [
+  { id:'celadon', name:'青瓷', stroke:'#2C7B99', w1:'#C7ECFC', w2:'#7FCEF2', w3:'#5FB8E8',
+    pot1:'#EBD8BE', pot2:'#D8BF9C', pot3:'#C4A67F', soil1:'#9A7550', soil2:'#7C5B3A', soil3:'#63462B', price:0 },
+  { id:'sunset', name:'落日', stroke:'#C2703B', w1:'#FFE3C7', w2:'#FFBE8C', w3:'#F79A62',
+    pot1:'#F0D9C0', pot2:'#E0BE9C', pot3:'#CEA37C', soil1:'#9C6E4C', soil2:'#7F5537', soil3:'#654126', price:4 },
+  { id:'midnight', name:'夜阑', stroke:'#6B5FA8', w1:'#DDD6FA', w2:'#A99BE8', w3:'#8478D6',
+    pot1:'#DED6F0', pot2:'#C4B8E2', pot3:'#A99BCE', soil1:'#6E5E8C', soil2:'#574874', soil3:'#43365C', price:7 },
+  { id:'mint', name:'薄荷', stroke:'#3E8C68', w1:'#D4F5E4', w2:'#9EE6BE', w3:'#6FD09E',
+    pot1:'#E4F2E8', pot2:'#C8E4D2', pot3:'#AAD2B9', soil1:'#7E9C84', soil2:'#64806B', soil3:'#4C6453', price:6 }
+];
+
+/* ============================================================
+   部件贴图
+============================================================ */
+const PART_CFG = (typeof window !== 'undefined' && window.PLANTIME_PARTS && typeof window.PLANTIME_PARTS === 'object')
+  ? window.PLANTIME_PARTS : {};
+
+function partSrc(slot, key){
+  const pick = v => {
+    if (typeof v === 'string') return v.trim();
+    if (v && typeof v === 'object' && key != null && typeof v[key] === 'string') return v[key].trim();
+    return '';
+  };
+  const skin = (typeof state !== 'undefined' && state && state.skin) ? state.skin : '';
+  const ov = skin && PART_CFG.skinOverrides && PART_CFG.skinOverrides[skin];
+  if (ov){
+    const hit = pick(ov[slot]);
+    if (hit) return hit;
+  }
+  return pick(PART_CFG[slot]);
+}
+
+/* SVG 覆盖层 */
+function bindSvgPart(imgId, inlineId, src, x, y, w, h){
+  const img = document.getElementById(imgId);
+  const inline = document.getElementById(inlineId);
+  if (!img) return;
+  img.setAttribute('x', x); img.setAttribute('y', y);
+  img.setAttribute('width', w); img.setAttribute('height', h);
+  if (!src){
+    img.style.display = 'none';
+    img.removeAttribute('href');
+    img.removeAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href');
+    if (inline) inline.style.display = '';
+    return;
+  }
+  img.onload = () => {
+    img.style.display = '';
+    if (inline) inline.style.display = 'none';
+  };
+  img.onerror = () => {
+    img.style.display = 'none';
+    if (inline) inline.style.display = '';
+  };
+  img.setAttribute('href', src);
+  img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', src);
+}
+
+/* 下落水滴 */
+function applyDropPart(){
+  const src = partSrc('drop');
+  const root = document.documentElement;
+  if (!src){ root.classList.remove('has-drop-img'); return; }
+  const img = new Image();
+  img.onload = () => {
+    root.style.setProperty('--drop-img', 'url("' + src.replace(/"/g, '%22') + '")');
+    root.classList.add('has-drop-img');
+  };
+  img.onerror = () => { root.classList.remove('has-drop-img'); };
+  img.src = src;
+}
+
+/* HTML 图标贴图：在内置 svg 后插入 img，加载成功则隐藏 svg，失败则移除 img */
+function applyIconParts(){
+  /* 幂等：移除上次绑定的图标贴图并恢复内置 svg，保证换肤重绑不重复插入 */
+  document.querySelectorAll('.part-icon-img').forEach(el => el.remove());
+  document.querySelectorAll('svg[data-part]').forEach(svg => {
+    svg.style.display = '';
+    const src = partSrc('icons', svg.getAttribute('data-part'));
+    if (!src) return;
+    const img = document.createElement('img');
+    img.className = 'part-icon-img';
+    img.alt = '';
+    img.onload = () => { svg.style.display = 'none'; };
+    img.onerror = () => { img.remove(); svg.style.display = ''; };
+    img.src = src;
+    svg.parentNode.insertBefore(img, svg.nextSibling);
+  });
+}
+
+/* 统一入口：启动时调用一次；植物贴图由 renderPlant() 自行读取 */
+function applyParts(){
+  bindSvgPart('partWaterImg', 'partWaterInline', partSrc('water'), 26, 26, 248, 218);
+  bindSvgPart('partPotImg',   'partPotInline',   partSrc('pot'),   26, 244, 248, 218);
+  bindSvgPart('partSoilImg',  'partSoilInline',  partSrc('soil'),  28, 398, 244, 64);
+  bindSvgPart('partFrameImg', 'partFrameInline', partSrc('frame'), 0, 0, 300, 470);
+  bindSvgPart('partPlayBaseImg', 'partPlayBaseInline', partSrc('icons', 'play'), 0, 0, 60, 60);
+  applyDropPart();
+  applyIconParts();
+}
+
+const UPGRADE_COST = [3, 4, 5];
+const STAGE_NAMES = ['嫩芽', '花苞', '花朵', '繁花'];
+/* 个别植物可自定义阶段名（如黄桃：奶蛋/奶蛙/捧腹/蛙群），其余沿用通用名 */
+const stageName = (sp, st) => (sp && sp.stageNames && sp.stageNames[st]) || STAGE_NAMES[st] || '';
+
+const DOWN_MIN = 1;
+const DOWN_MAX = 180;
+const DOWN_DEFAULT = 25;
+const REST_SECONDS = 5 * 60;           // 专注结束后的休息时长
+
+/* 本地自然日键（YYYY-MM-DD），不依赖 UTC，避免跨时区误差 */
+function todayKey(d = new Date()){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function yesterdayKey(){
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return todayKey(d);
+}
+
+/* ============================================================
+   存档与状态模型（plantime.save）
+   首发前定型：无历史存档，不设版本迁移层；读档只做字段校验与收敛。
+============================================================ */
+const SAVE_KEY = 'plantime.save';
+const OFFLINE_CAP = 8 * 3600;          // 离线结算上限：8 小时
+let saveTimer = null;
+
+/* 把任意值转成可安全拼进 innerHTML 的文本，防止篡改存档注入脚本 */
+function escHtml(v){
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* 白名单：只接受代码中已知的 id，非法值一律回退 */
+const SPECIES_IDS = SPECIES.map(s => s.id);
+const SKIN_IDS = SKINS.map(s => s.id);
+/* 兑换码白名单：只接受下表中声明过的码，每个码只能兑换一次。
+   Anturnip = 999 水滴；YellowPeach = 0 水滴，只开启黄桃的商店显示与解锁权限。 */
+const REDEEM_CODES = { Anturnip: 999, YellowPeach: 0 };
+const REDEEM_IDS = Object.keys(REDEEM_CODES);
+const isKnownId = (id, list) => typeof id === 'string' && list.indexOf(id) >= 0;
+/* 隐藏植物：必须由对应兑换码开启权限后才出现在商店；权限直接由已兑换码派生，不另存字段 */
+const PLANT_UNLOCK_CODE = { yellowpeach: 'YellowPeach' };
+const hasPlantPermission = (id, redeemed) => {
+  const code = PLANT_UNLOCK_CODE[id];
+  return !code || (Array.isArray(redeemed) && redeemed.indexOf(code) >= 0);
+};
+const plantVisible = sp => hasPlantPermission(sp.id, state.redeemed);
+const toInt = (v, def, min, max) => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n >= min && n <= max ? n : def;
+};
+
+function defaultSave(){
+  return {
+    coins: 0,
+    lifetimeSeconds: 0,
+    sessionSeconds: 0,
+    mode: 'up',
+    countdownSeconds: DOWN_DEFAULT * 60,
+    running: false,
+    bigRow: 'timer',
+    current: 'oxalis',
+    stages: { oxalis: 0 },
+    viewStages: { oxalis: 0 },
+    skins: { owned: ['celadon'], active: 'celadon' },
+    phase: 'focus',
+    restRemaining: 0,
+    stats: { todayKey: todayKey(), todayFocusSeconds: 0, lastCheckDate: '', streak: 0 },
+    hints: { mainSeen: false, shopSeen: false },
+    redeemed: [],
+    lastTickAt: Date.now(),
+    settings: { sound: false }
+  };
+}
+
+/* 严格校验：缺字段补默认、类型收敛、字符串走白名单 */
+function sanitizeSave(raw){
+  const d = defaultSave();
+  if (!raw || typeof raw !== 'object') return d;
+  d.coins = toInt(raw.coins, 0, 0, 1e12);
+  d.lifetimeSeconds = toInt(raw.lifetimeSeconds, 0, 0, 1e12);
+  d.sessionSeconds = toInt(raw.sessionSeconds, 0, 0, 1e12);
+  d.mode = raw.mode === 'down' ? 'down' : 'up';
+  d.countdownSeconds = toInt(raw.countdownSeconds, d.countdownSeconds, DOWN_MIN * 60, DOWN_MAX * 60);
+  d.running = raw.running === true;
+  d.bigRow = raw.bigRow === 'clock' ? 'clock' : 'timer';
+  /* 已兑换码先收敛：隐藏植物的解锁权限直接由它派生，不另存字段 */
+  d.redeemed = Array.isArray(raw.redeemed)
+    ? raw.redeemed.filter((c, i, arr) => isKnownId(c, REDEEM_IDS) && arr.indexOf(c) === i)
+    : [];
+  d.current = isKnownId(raw.current, SPECIES_IDS) && hasPlantPermission(raw.current, d.redeemed)
+    ? raw.current : 'oxalis';
+  const st = raw.stages && typeof raw.stages === 'object' ? raw.stages : {};
+  SPECIES_IDS.forEach(id => {
+    if (!hasPlantPermission(id, d.redeemed)) return;  // 未输入兑换码的隐藏花不保留解锁进度
+    if (Object.prototype.hasOwnProperty.call(st, id)) d.stages[id] = toInt(st[id], 0, 0, 3);
+  });
+  if (!Object.prototype.hasOwnProperty.call(d.stages, 'oxalis')) d.stages.oxalis = 0;
+  /* 展示阶段只能在已解锁范围内，未解锁的花不保留该字段 */
+  const vs = raw.viewStages && typeof raw.viewStages === 'object' ? raw.viewStages : {};
+  SPECIES_IDS.forEach(id => {
+    if (!Object.prototype.hasOwnProperty.call(d.stages, id)) return;
+    d.viewStages[id] = toInt(vs[id], d.stages[id], 0, d.stages[id]);
+  });
+  const sk = raw.skins && typeof raw.skins === 'object' ? raw.skins : {};
+  const owned = Array.isArray(sk.owned) ? sk.owned.filter(id => isKnownId(id, SKIN_IDS)) : [];
+  if (owned.indexOf('celadon') < 0) owned.push('celadon');
+  d.skins.owned = owned;
+  d.skins.active = isKnownId(sk.active, owned) ? sk.active : 'celadon';
+  d.phase = raw.phase === 'rest' ? 'rest' : 'focus';
+  d.restRemaining = toInt(raw.restRemaining, 0, 0, REST_SECONDS);
+  if (d.phase === 'rest' && d.restRemaining <= 0) d.phase = 'focus';
+  const today = todayKey();
+  const rawStats = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
+  d.stats.todayKey = /^\d{4}-\d{2}-\d{2}$/.test(rawStats.todayKey) ? rawStats.todayKey : today;
+  d.stats.todayFocusSeconds = toInt(rawStats.todayFocusSeconds, 0, 0, 1e12);
+  if (d.stats.todayKey !== today){ d.stats.todayKey = today; d.stats.todayFocusSeconds = 0; }
+  d.stats.lastCheckDate = /^\d{4}-\d{2}-\d{2}$/.test(rawStats.lastCheckDate) ? rawStats.lastCheckDate : '';
+  d.stats.streak = toInt(rawStats.streak, 0, 0, 1e6);
+  const hs = raw.hints && typeof raw.hints === 'object' ? raw.hints : {};
+  d.hints.mainSeen = hs.mainSeen === true;
+  d.hints.shopSeen = hs.shopSeen === true;
+  d.lastTickAt = toInt(raw.lastTickAt, Date.now(), 0, 1e15);
+  const set = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  d.settings.sound = set.sound === true;
+  return d;
+}
+
+function loadSave(){
+  let raw = null;
+  try { const txt = localStorage.getItem(SAVE_KEY); if (txt) raw = JSON.parse(txt); } catch(e){ raw = null; }
+  return sanitizeSave(raw);
+}
+function serializeSave(){
+  return {
+    coins: state.coins,
+    lifetimeSeconds: state.lifetimeSeconds,
+    sessionSeconds: state.sessionSeconds,
+    mode: state.mode,
+    countdownSeconds: state.downTotal,
+    running: state.running,
+    bigRow: state.bigRow,
+    current: state.current,
+    stages: Object.assign({}, state.stages),
+    viewStages: Object.assign({}, state.viewStages),
+    skins: { owned: Object.keys(state.ownedSkins).filter(k => state.ownedSkins[k]), active: state.skin },
+    phase: state.phase,
+    restRemaining: state.restRemaining,
+    stats: Object.assign({}, state.stats),
+    hints: Object.assign({}, state.hints),
+    redeemed: state.redeemed.slice(),
+    lastTickAt: state.lastTickAt,
+    settings: Object.assign({}, state.settings)
+  };
+}
+function writeSave(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(serializeSave())); } catch(e){}
+}
+/* 1 秒节流写盘；flush 立即落盘（用于离开页面等关键时机）。
+   写盘只序列化状态，不改动 lastTickAt——计时基准只由计时引擎维护，避免丢失亚秒余量。 */
+function scheduleSave(){
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => { saveTimer = null; writeSave(); }, 1000);
+}
+function flushSave(){
+  if (saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+  writeSave();
+}
+function applySave(d){
+  state.coins = d.coins;
+  state.lifetimeSeconds = d.lifetimeSeconds;
+  state.sessionSeconds = d.sessionSeconds;
+  state.mode = d.mode;
+  state.downTotal = d.countdownSeconds;
+  state.running = d.running;
+  state.bigRow = d.bigRow;
+  state.current = d.current;
+  state.stages = d.stages;
+  state.viewStages = d.viewStages;
+  state.skin = d.skins.active;
+  state.ownedSkins = {};
+  d.skins.owned.forEach(id => { state.ownedSkins[id] = true; });
+  state.phase = d.phase;
+  state.restRemaining = d.restRemaining;
+  state.stats = d.stats;
+  state.hints = d.hints;
+  state.redeemed = d.redeemed;
+  state.lastTickAt = d.lastTickAt;
+  state.settings = d.settings;
+}
+
+/* ============================================================
+   状态
+============================================================ */
+const state = {
+  coins: 0,
+  /* 双计时：lifetimeSeconds 永不重置，用于货币结算/统计；sessionSeconds 用于显示与水面，仅改时长时归零，切换模式不重置 */
+  lifetimeSeconds: 0,
+  sessionSeconds: 0,
+  running: false,   // 首次打开默认关闭，需点击开始按钮才开始计时
+  mode: 'up',
+  downTotal: DOWN_DEFAULT * 60,
+  bigRow: 'timer',
+  current: 'oxalis',
+  stages: { oxalis: 0 },
+  viewStages: { oxalis: 0 },   // 每朵花当前展示的阶段，可循环切换，不改变已解锁进度
+  skin: 'celadon',
+  ownedSkins: { celadon: true },
+  phase: 'focus',             // 'focus' 专注 | 'rest' 休息
+  restRemaining: 0,           // 休息剩余秒数（0 ~ REST_SECONDS）
+  stats: { todayKey: todayKey(), todayFocusSeconds: 0, lastCheckDate: '', streak: 0 },
+  hints: { mainSeen: false, shopSeen: false },  // 两级叹号提示的已读状态
+  redeemed: [],                                 // 已使用过的兑换码
+  lastTickAt: Date.now(),  // 最近一次计时结算的墙钟时间戳，用于离线补算
+  settings: { sound: false }
+};
+
+/* 会话归零：修改倒计时时长时调用；终身累计不受影响 */
+function resetSession(){
+  state.sessionSeconds = 0;
+  state.lastTickAt = Date.now();
+}
+
+/* ============================================================
+   DOM
+============================================================ */
+const $ = id => document.getElementById(id);
+const hourglass = $('hourglass');
+const hgSvg = hourglass.querySelector('.hg-svg');
+const plantSlot = $('plantSlot');
+const restText  = $('restText');
+const waterWaves = $('waterWaves');
+const dropsBox  = $('drops');
+const coinCount = $('coinCount');
+const wallet    = $('wallet');
+const timePanel = $('timePanel');
+const timerRow  = $('timerRow');
+const clockRow  = $('clockRow');
+const timerVal  = $('timerVal');
+const clockVal  = $('clockVal');
+const timerLabel= $('timerLabel');
+const playBtn   = $('playBtn');
+const playIcon  = $('playIcon');
+const alertBubble = $('alertBubble');
+const shopAlert = $('shopAlert');
+const shopBtn   = $('shopBtn');
+const dexBtn    = $('dexBtn');
+const sheet     = $('sheet');
+const sheetBody = $('sheetBody');
+const sheetTitle= $('sheetTitle');
+const sheetClose= $('sheetClose');
+const scrim     = $('scrim');
+const toastEl   = $('toast');
+const gearBtn   = $('gearBtn');
+const durBtn    = $('durBtn');
+const downNote  = $('downNote');
+const modePill  = $('modePill');
+const modeWrap  = $('modeWrap');
+const resetBtn  = $('resetBtn');
+
+let sheetMode = 'shop';
+let shopTab = 'flowers';
+let toastTimer = null;
+
+/* ============================================================
+   工具
+============================================================ */
+const pad = n => String(n).padStart(2, '0');
+
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor(sec % 3600 / 60)) + ':' + pad(sec % 60);
+}
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * (1 - amt))));
+  g = Math.max(0, Math.min(255, Math.round(g * (1 - amt))));
+  b = Math.max(0, Math.min(255, Math.round(b * (1 - amt))));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1700);
+}
+const byId = id => SPECIES.find(s => s.id === id);
+/* 展示阶段：缺省为已解锁的最高阶段；循环切换只改展示，不改 stages 进度 */
+const viewStage = id => (state.viewStages[id] !== undefined ? state.viewStages[id] : (state.stages[id] || 0));
+
+/* ============================================================
+   植物绘制
+============================================================ */
+/* 低多边形基元：硬边多边形 + 双色切面，不含曲线与渐变 */
+function poly(points, fill){
+  return '<polygon points="' + points.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="' + fill + '"/>';
+}
+function gT(x, y, s, mirror, inner, filter){
+  return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + ((mirror ? -s : s).toFixed(3)) + ',' + s.toFixed(3) + ')"'
+       + (filter ? ' filter="' + filter + '"' : '') + '>' + inner + '</g>';
+}
+function rotated(deg, inner){ return '<g transform="rotate(' + deg.toFixed(1) + ')">' + inner + '</g>'; }
+function seg(x0,y0,x1,y1,c,w){
+  const dx=x1-x0, dy=y1-y0, len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len*w*0.5, ny=dx/len*w*0.5;
+  return poly([[x0+nx,y0+ny],[x1+nx*.45,y1+ny*.45],[x1,y1],[x0,y0]], shade(c,.16))
+       + poly([[x0,y0],[x1,y1],[x1-nx*.45,y1-ny*.45],[x0-nx,y0-ny]], c);
+}
+/* 通用备选配色：不属于任何具体花种，仅用于降级显示 */
+const FB = { stem:'#5BAE7C', leaf1:'#7FCB99', leaf2:'#4E9E6E',
+             petal1:'#F7AEC6', petal2:'#E584A8', center:'#FFD57A' };
+function leafOval(s){
+  return poly([[0,0],[-s*.42,-s*.5],[0,-s],[s*.42,-s*.5]], FB.leaf1)
+       + poly([[0,0],[0,-s],[s*.42,-s*.5]], FB.leaf2);
+}
+function leafAt(x,y,deg,s){ return gT(x,y,1,false,rotated(deg,leafOval(s))); }
+function petalRing(R){
+  let g='';
+  for (let i=0;i<6;i++){
+    const w=R*.42;
+    const p = poly([[0,-R*.12],[-w*.75,-R*.55],[-w*.5,-R*.92],[0,-R],[w*.5,-R*.92],[w*.75,-R*.55]], FB.petal2)
+            + poly([[0,-R*.12],[0,-R],[w*.5,-R*.92],[w*.75,-R*.55]], FB.petal1);
+    g += rotated(i*60, p);
+  }
+  return g;
+}
+function disc(R){
+  const pts=[];
+  for(let i=0;i<10;i++){ const a=Math.PI*2*i/10; pts.push([Math.cos(a)*R,Math.sin(a)*R]); }
+  return poly(pts, FB.center)
+       + poly([[0,0],[R,0],[R*.31,R*.81]], shade(FB.center,.28))
+       + poly([[0,0],[-R*.8,R*.6],[0,R]], shade(FB.center,.42));
+}
+/* 嫩芽 */
+function fallbackSprout(){
+  return seg(0,0,0,-24,FB.stem,2.6)
+       + leafAt(-1,-12,-48,15) + leafAt(1,-19,46,14) + leafAt(0,-24,0,10);
+}
+/* 花苞 */
+function fallbackBud(){
+  return seg(0,0,0,-54,FB.stem,3)
+       + leafAt(-2,-18,-50,17) + leafAt(2,-30,48,16)
+       + poly([[-7,-54],[-5,-70],[0,-80],[5,-70],[7,-54]], FB.petal1)
+       + poly([[0,-54],[0,-80],[5,-70],[7,-54]], FB.petal2)
+       + poly([[-8,-54],[0,-49],[8,-54]], FB.leaf2);
+}
+/* 普通花朵：茎叶 + 六瓣花冠 + 花心 */
+function fallbackBloom(){
+  return seg(0,0,0,-82,FB.stem,3.4)
+       + leafAt(-3,-26,-52,18) + leafAt(3,-42,50,17)
+       + gT(0,-84,1,false,petalRing(14) + disc(4.4));
+}
+/* 繁花 */
+const BLOOM_LAYOUT = [
+  [1.4,1.5,0.92,true],
+  [46.2,12.8,1.05,false],
+  [-78.3,8.6,1.09,false],
+  [-41.4,11.4,1.04,true],
+  [77,4,1.10,true],
+  [-29.9,9.5,1.09,false],
+  [61,6.5,0.93,true],
+  [-60.6,8.2,1.04,true],
+  [29.8,10.7,0.95,false]
+];
+/* 唯一的植物矢量出口：0 嫩芽 / 1 花苞 / 2 花朵 / 3 繁花（九株复用花朵） */
+function fallbackPlantMarkup(stage){
+  if (stage === 0) return fallbackSprout();
+  if (stage === 1) return fallbackBud();
+  const P = fallbackBloom();
+  if (stage === 2) return P;
+  return BLOOM_LAYOUT.map(v => gT(v[0], v[1], v[2], v[3], P, 'url(#plantEdge)')).join('');
+}
+
+/* ============================================================
+   渲染
+============================================================ */
+function applySkin(){
+  const s = SKINS.find(x => x.id === state.skin) || SKINS[0];
+  const root = document.documentElement;
+  ['stroke','w1','w2','w3','pot1','pot2','pot3','soil1','soil2','soil3'].forEach(k => {
+    root.style.setProperty('--' + k, s[k]);
+  });
+}
+/* 缩略图：与主画面同源读取贴图；路径留空直接画通用备选矢量，
+   加载失败 / 格式错误由 wireThumbImgs() 把 <image> 换回同一套矢量。 */
+function thumbSVG(sp, stage){
+  /* 繁花横向铺开且根部下探到 y≈22，缩略图单独放宽视口；其余阶段用紧凑视口 */
+  const vb = stage === 3 ? '-125 -125 250 155' : '-42 -104 84 108';
+  const open = '<svg class="card-thumb" viewBox="' + vb + '">';
+  const src = partSrc('plant', sp.id + '_' + (stage === 3 ? 2 : stage));
+  if (!src) return open + fallbackPlantMarkup(stage) + '</svg>';
+  const href = escHtml(src);
+  const attr = ' data-thumb-id="' + escHtml(sp.id) + '" data-thumb-stage="' + stage + '"'
+    + ' preserveAspectRatio="xMidYMid meet" x="-42" y="-104" width="84" height="108"'
+    + ' href="' + href + '" xlink:href="' + href + '"';
+  const img = '<image class="thumb-img"' + attr + '/>';
+  let body;
+  if (stage === 3){
+    /* 繁花：复用 _2 花朵贴图，九株按布局缩放镜像并加白色描边，同主画面 */
+    body = BLOOM_LAYOUT.map(v => {
+      const sx = (v[3] ? -v[2] : v[2]).toFixed(3), sy = v[2].toFixed(3);
+      return '<g transform="translate(' + v[0].toFixed(1) + ',' + v[1].toFixed(1) + ') scale(' + sx + ',' + sy + ')" filter="url(#plantEdge)">' + img + '</g>';
+    }).join('');
+  } else {
+    body = img;
+  }
+  return open + body + '</svg>';
+}
+/* 缩略图贴图缺失 / 解码失败：整张图换回通用备选矢量；每个 <image> 只绑一次 */
+function wireThumbImgs(){
+  document.querySelectorAll('.card-thumb .thumb-img, .dex-thumb .thumb-img').forEach(el => {
+    if (el.dataset.thumbBound) return;
+    el.dataset.thumbBound = '1';
+    const fail = () => {
+      const svg = el.closest('svg');
+      if (!svg || svg.dataset.fallbackApplied) return;
+      svg.dataset.fallbackApplied = '1';
+      svg.innerHTML = fallbackPlantMarkup(+el.getAttribute('data-thumb-stage'));
+    };
+    el.addEventListener('error', fail);
+    /* 主动探测一次，覆盖 SVG <image> 不触发 error 的浏览器 */
+    const probe = new Image();
+    probe.onerror = fail;
+    probe.src = el.getAttribute('href') || '';
+  });
+}
+/* 主画面贴图预检：路径空 / 文件缺失 / 格式错误一律返回 false 走备选矢量 */
+const PLANT_SRC_OK = new Map();
+function probePlantSrc(src, cb){
+  if (!src || typeof src !== 'string'){ cb(false); return; }
+  if (PLANT_SRC_OK.has(src)){ cb(PLANT_SRC_OK.get(src)); return; }
+  const probe = new Image();
+  let settled = false;
+  const finish = ok => { if (settled) return; settled = true; PLANT_SRC_OK.set(src, ok); cb(ok); };
+  probe.onload = () => finish(probe.naturalWidth > 0);
+  probe.onerror = () => finish(false);
+  probe.src = src;
+  if (probe.complete && probe.naturalWidth > 0) finish(true);
+}
+let plantRenderToken = 0;
+function renderPlant(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const id = state.current;
+  const st = viewStage(id);
+  const token = ++plantRenderToken;
+  const src = partSrc('plant', id + '_' + (st === 3 ? 2 : st));
+  plantSlot.innerHTML = '';
+  let failed = false;
+  const fallback = () => {
+    if (failed || token !== plantRenderToken) return;
+    failed = true;
+    plantSlot.innerHTML = fallbackPlantMarkup(st);
+  };
+  const makeImg = () => {
+    const img = document.createElementNS(NS, 'image');
+    img.setAttribute('class', 'part-img');
+    img.setAttribute('x', '-42'); img.setAttribute('y', '-104');
+    img.setAttribute('width', '84'); img.setAttribute('height', '108');
+    img.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    img.addEventListener('error', fallback);
+    img.setAttribute('href', src);
+    img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', src);
+    return img;
+  };
+  probePlantSrc(src, ok => {
+    if (failed || token !== plantRenderToken) return;
+    if (!ok){ fallback(); return; }
+    if (st === 3){
+      /* 繁花：复用 _2 花朵贴图按 BLOOM_LAYOUT 生成九株并加灰白光晕 */
+      BLOOM_LAYOUT.forEach(v => {
+        if (failed) return;
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', 'translate(' + v[0].toFixed(1) + ',' + v[1].toFixed(1) + ') scale(' + ((v[3] ? -v[2] : v[2]).toFixed(3)) + ',' + v[2].toFixed(3) + ')');
+        g.setAttribute('filter', 'url(#plantEdge)');
+        g.appendChild(makeImg());
+        plantSlot.appendChild(g);
+      });
+      return;
+    }
+    plantSlot.appendChild(makeImg());
+  });
+}
+function fitHourglass(){
+  const stage = $('stage');
+  const availW = stage.clientWidth - 150;
+  const availH = stage.clientHeight - 6;
+  const ratio = 300 / 470;
+  let H = availH, W = H * ratio;
+  if (W > availW){ W = availW; H = W / ratio; }
+  const fw = Math.max(140, W), fh = Math.max(219, H);
+  hourglass.style.width = fw + 'px';
+  hourglass.style.height = fh + 'px';
+  hgSvg.style.width = fw + 'px';
+  hgSvg.style.height = fh + 'px';
+}
+if (window.ResizeObserver) new ResizeObserver(fitHourglass).observe(document.querySelector('.stage'));
+window.addEventListener('resize', fitHourglass);
+window.addEventListener('orientationchange', () => setTimeout(fitHourglass, 240));
+
+function renderTimes(){
+  const resting = state.phase === 'rest';
+  /* 休息时显示休息倒计时；否则正计时显示会话秒数、倒计时显示剩余秒数 */
+  const t = resting ? state.restRemaining
+                    : (state.mode === 'up' ? state.sessionSeconds : Math.max(0, state.downTotal - state.sessionSeconds));
+  timerVal.textContent = fmtTime(t);
+  timerLabel.textContent = resting ? '休息' : (state.mode === 'up' ? '累计' : '剩余');
+  const d = new Date();
+  clockVal.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  updateWaterLevel();
+  updateRestText();
+}
+/* sessionSeconds 驱动水面：倒计时从满到空，正计时按一个时长周期循环；休息阶段水面保持空 */
+function updateWaterLevel(){
+  if (!waterWaves) return;
+  const period = Math.max(1, state.downTotal);
+  const p = state.phase === 'rest'
+    ? 1
+    : (state.mode === 'down' ? Math.min(1, state.sessionSeconds / period) : (state.sessionSeconds % period) / period);
+  waterWaves.setAttribute('transform', 'translate(0,' + (p * 108).toFixed(1) + ')');
+}
+function updateRestText(){
+  if (restText) restText.style.display = state.phase === 'rest' ? '' : 'none';
+}
+function updateWallet(){ coinCount.textContent = state.coins; }
+function pulseWallet(){
+  wallet.classList.add('pulse');
+  setTimeout(() => wallet.classList.remove('pulse'), 250);
+}
+function updatePlayBtn(){
+  playIcon.innerHTML = state.running
+    ? '<rect x="23" y="19" width="5" height="22" fill="currentColor"/><rect x="32" y="19" width="5" height="22" fill="currentColor"/>'
+    : '<polygon points="23,17 44,30 23,43" fill="currentColor"/>';
+  playBtn.setAttribute('aria-label', state.running ? '暂停' : '开始');
+}
+
+function canAffordAnything(){
+  for (const sp of SPECIES){
+    if (!plantVisible(sp)) continue;   // 未开启权限的隐藏花不触发购买提示
+    const st = state.stages[sp.id];
+    if (st === undefined){ if (state.coins >= sp.unlock) return true; }
+    else if (st < 3){ if (state.coins >= UPGRADE_COST[st]) return true; }
+  }
+  for (const sk of SKINS){ if (!state.ownedSkins[sk.id] && state.coins >= sk.price) return true; }
+  return false;
+}
+/* 两级提示：主叹号点掉 → 商店角标；进店后角标消失。
+   余额重新跌到买不起时复位，下次可购买会重新提示。 */
+function updateHint(){
+  const afford = canAffordAnything();
+  if (!afford && (state.hints.mainSeen || state.hints.shopSeen)){
+    state.hints.mainSeen = false;
+    state.hints.shopSeen = false;
+  }
+  alertBubble.classList.toggle('show', afford && !state.hints.mainSeen);
+  shopAlert.classList.toggle('show', afford && state.hints.mainSeen && !state.hints.shopSeen);
+}
+
+/* ============================================================
+   弹层
+============================================================ */
+function openSheet(mode){
+  sheetMode = mode;
+  sheetTitle.textContent = { shop:'商店', settings:'设置', duration:'倒计时时长', stats:'专注统计', dex:'图鉴' }[mode] || '图鉴';
+  if (mode === 'shop') shopTab = 'flowers';
+  renderSheet();
+  sheet.classList.add('open');
+  scrim.classList.add('show');
+}
+function closeSheet(){
+  sheet.classList.remove('open');
+  scrim.classList.remove('show');
+}
+function renderSheet(){
+  if (sheetMode === 'dex'){ renderDex(); return; }
+  if (sheetMode === 'stats'){ renderStats(); return; }
+  if (sheetMode === 'settings' || sheetMode === 'duration'){ renderSettings(); return; }
+  renderShop();
+}
+function durationBlock(){
+  const mins = Math.round(state.downTotal / 60);
+  const presets = [5, 15, 25, 45, 60];
+  return '<div class="set-block">'
+    + '<div class="set-h">倒计时时长</div>'
+    + '<div class="chips">'
+    + presets.map(m => '<button class="chip ' + (m === mins ? 'active' : '') + '" data-min="' + m + '">' + m + ' 分钟</button>').join('')
+    + '</div>'
+    + '<div class="custom-row">'
+    + '<input class="num-input" id="customMin" type="number" inputmode="numeric" min="' + DOWN_MIN + '" max="' + DOWN_MAX + '" value="' + mins + '" aria-label="自定义分钟数">'
+    + '<button class="card-btn" data-set="custom">使用</button>'
+    + '</div>'
+    + '<div class="set-note">可设置 ' + DOWN_MIN + '–' + DOWN_MAX + ' 分钟。修改后倒计时重新开始，正计时不受影响。</div>'
+    + '</div>';
+}
+function renderSettings(){
+  if (sheetMode === 'duration'){
+    sheetBody.innerHTML = durationBlock();
+    return;
+  }
+  sheetBody.innerHTML = '<div class="set-block"><div class="set-h">兑换码</div>'
+    + '<div class="custom-row">'
+    + '<input class="num-input" id="redeemInput" type="text" maxlength="32" placeholder="输入兑换码，区分大小写" aria-label="兑换码">'
+    + '<button class="card-btn" data-set="redeem">兑换</button>'
+    + '</div>'
+    + '</div>'
+    + '<div class="set-block"><div class="set-h">更多选项</div>'
+    + '<div class="set-row clickable" data-open="stats"><span>专注统计</span><span class="muted">查看 ›</span></div>'
+    + '<div class="set-row"><span>音效开关</span><span class="muted">即将开放</span></div>'
+    + '<div class="set-row"><span>语言切换</span><span class="muted">即将开放</span></div>'
+    + '</div>';
+}
+function redeemCode(){
+  const input = $('redeemInput');
+  const code = input ? input.value.trim() : '';
+  const nothing = '什么也没发生( ﾟ∀。)';
+  if (!code || !isKnownId(code, REDEEM_IDS) || state.redeemed.indexOf(code) >= 0){ toast(nothing); return; }
+  const reward = REDEEM_CODES[code];
+  state.redeemed.push(code);
+  state.coins += reward;
+  updateWallet();
+  updateHint();
+  renderSheet();
+  toast(code === 'YellowPeach' ? '兑换成功：黄桃已在商店解锁(ノﾟ∀ﾟ)ノ' : '兑换成功(ノﾟ∀ﾟ)ノ');
+  flushSave();
+}
+function fmtDuration(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? h + ' 小时 ' + pad(m) + ' 分' : (m ? m + ' 分 ' + pad(s) + ' 秒' : s + ' 秒');
+}
+function renderStats(){
+  sheetBody.innerHTML = '<div class="set-block">'
+    + '<div class="set-h">今日专注时长</div>'
+    + '<div class="stat-value">' + escHtml(fmtDuration(state.stats.todayFocusSeconds)) + '</div>'
+    + '<div class="set-h" style="margin-top:18px">连续签到</div>'
+    + '<div class="stat-value">' + state.stats.streak + ' 天</div>'
+    + '<div class="set-h" style="margin-top:18px">累计专注</div>'
+    + '<div class="stat-value">' + escHtml(fmtDuration(state.lifetimeSeconds)) + '</div>'
+    + '<div class="set-note">当天产生专注时长即完成签到；连续天数按自然日计算。休息阶段不计入专注与收益。</div>'
+    + '<button class="card-btn ghost" data-open="settings" style="margin-top:14px">返回设置</button>'
+    + '</div>';
+}
+function updateDownNote(){ downNote.textContent = Math.round(state.downTotal / 60) + '分'; }
+function setCountdown(min){
+  min = Math.round(min);
+  if (!Number.isFinite(min) || min < DOWN_MIN || min > DOWN_MAX){
+    toast('请输入 ' + DOWN_MIN + '–' + DOWN_MAX + ' 之间的分钟数');
+    return;
+  }
+  state.downTotal = min * 60;
+  /* 改时长视为重新开始专注，休息阶段直接回到专注 */
+  if (state.phase === 'rest'){ state.phase = 'focus'; state.restRemaining = 0; }
+  if (state.mode === 'down'){
+    resetSession();              // 仅清零会话，终身累计/货币刻度不变
+    state.running = true;
+    updatePlayBtn();
+  }
+  renderTimes();
+  updateDownNote();
+  toast('倒计时已设为 ' + min + ' 分钟');
+  closeSheet();
+  flushSave();
+}
+
+function renderShop(){
+  let html = '<div class="tabs">'
+    + '<button class="tab ' + (shopTab === 'flowers' ? 'active' : '') + '" data-tab="flowers">植物</button>'
+    + '<button class="tab ' + (shopTab === 'skins' ? 'active' : '') + '" data-tab="skins">沙漏</button>'
+    + '</div>';
+  if (shopTab === 'flowers'){
+    html += SPECIES.filter(plantVisible).map(sp => {
+      const st = state.stages[sp.id];
+      const owned = st !== undefined;
+      const view = viewStage(sp.id);
+      const isCurrent = state.current === sp.id;
+      const sid = escHtml(sp.id);
+      let dots = '';
+      for (let i = 0; i < 4; i++) dots += '<span class="dot ' + (owned && i <= st ? 'on' : '') + '"></span>';
+      let btn;
+      if (!owned){
+        const ok = state.coins >= sp.unlock;
+        btn = '<button class="card-btn ' + (ok ? '' : 'locked') + '" data-act="unlock" data-id="' + sid + '">'
+            + '<span class="droplet"></span>' + sp.unlock + '</button>';
+      } else {
+        /* 切换与价格拆分：切换按钮在价格按钮左侧；满级无价格按钮时占据原位置 */
+        const switchBtn = isCurrent
+          ? '<button class="card-btn ghost" disabled>使用中</button>'
+          : '<button class="card-btn ghost" data-act="switch" data-id="' + sid + '">切换</button>';
+        let priceBtn = '';
+        if (st < 3){
+          const cost = UPGRADE_COST[st], ok = state.coins >= cost;
+          priceBtn = '<button class="card-btn ' + (ok ? '' : 'locked') + '" data-act="upgrade" data-id="' + sid + '">'
+                   + '<span class="droplet"></span>' + cost + '</button>';
+        }
+        btn = '<div class="card-actions">' + switchBtn + priceBtn + '</div>';
+      }
+      const stageText = owned && st >= 1
+        ? '<div class="card-sub stage-cycle" data-act="cycleStage" data-id="' + sid + '" title="点击切换已解锁阶段">' + escHtml(stageName(sp, view)) + '</div>'
+        : '<div class="card-sub">' + escHtml(owned ? stageName(sp, view) : '未解锁') + '</div>';
+      return '<div class="card' + (isCurrent ? ' current' : '') + '">'
+        + thumbSVG(sp, owned ? view : 0)
+        + '<div class="card-info">'
+        + '<div class="card-name">' + escHtml(sp.name) + (isCurrent ? ' ·当前' : '') + '</div>'
+        + stageText
+        + '<div class="stage-dots">' + dots + '</div>'
+        + '</div>' + btn + '</div>';
+    }).join('');
+  } else {
+    html += SKINS.map(sk => {
+      const owned = !!state.ownedSkins[sk.id];
+      const isCurrent = state.skin === sk.id;
+      const sid = escHtml(sk.id);
+      const thumb = '<svg class="card-thumb" viewBox="0 0 60 94">'
+        + '<polygon points="10,4 50,4 54,9 54,30 30,50 6,30 6,9" fill="' + escHtml(sk.w2) + '"/>'
+        + '<polygon points="30,48 54,68 54,90 50,93 10,93 6,90 6,68" fill="' + escHtml(sk.pot1) + '"/>'
+        + '<polygon points="10,4 30,4 30,50 6,30 6,9" fill="' + escHtml(sk.w1) + '"/>'
+        + '<polygon points="30,48 30,93 10,93 6,90 6,68" fill="' + escHtml(sk.pot2) + '"/>'
+        + '<path d="M10,4 L50,4 L54,9 L54,30 L30,50 L6,30 L6,9 Z M30,48 L54,68 L54,90 L50,93 L10,93 L6,90 L6,68 Z" fill="none" stroke="' + escHtml(sk.stroke) + '" stroke-width="2"/>'
+        + '</svg>';
+      let btn;
+      if (!owned){
+        const ok = state.coins >= sk.price;
+        btn = '<button class="card-btn ' + (ok ? '' : 'locked') + '" data-act="skin" data-id="' + sid + '">'
+            + '<span class="droplet"></span>' + sk.price + '</button>';
+      } else if (isCurrent){
+        btn = '<button class="card-btn ghost" disabled>使用中</button>';
+      } else {
+        btn = '<button class="card-btn ghost" data-act="skin" data-id="' + sid + '">使用</button>';
+      }
+      return '<div class="card' + (isCurrent ? ' current' : '') + '">' + thumb
+        + '<div class="card-info"><div class="card-name">' + escHtml(sk.name) + '</div>'
+        + '<div class="card-sub">' + escHtml(owned ? '已拥有' : '未解锁') + '</div></div>' + btn + '</div>';
+    }).join('');
+  }
+  sheetBody.innerHTML = html;
+  wireThumbImgs();
+}
+function renderDex(){
+  const owned = SPECIES.filter(sp => state.stages[sp.id] !== undefined);
+  if (owned.length === 0){
+    sheetBody.innerHTML = '<div class="empty-tip">还没有解锁任何花朵<br>先去商店看看吧</div>';
+    return;
+  }
+  sheetBody.innerHTML = '<div class="set-h">已收集 ' + owned.length + ' / ' + SPECIES.length + '</div>' + owned.map(sp => {
+    const st = viewStage(sp.id);
+    return '<div class="dex-card">'
+      + '<div class="dex-head">'
+      + thumbSVG(sp, st).replace('card-thumb', 'dex-thumb')
+      + '<div><div class="dex-name">' + escHtml(sp.name) + '</div><div class="dex-stage">' + escHtml(stageName(sp, st)) + '</div></div>'
+      + '</div>'
+      + '<div class="dex-row"><div class="dex-k">种属</div><div class="dex-v">' + escHtml(sp.genus) + '</div></div>'
+      + '<div class="dex-row"><div class="dex-k">别名</div><div class="dex-v">' + escHtml(sp.alias) + '</div></div>'
+      + '<div class="dex-row"><div class="dex-k">花语</div><div class="dex-v">' + escHtml(sp.meaning) + '</div></div>'
+      + '</div>';
+  }).join('');
+  wireThumbImgs();
+}
+
+function handleAction(act, id){
+  if (act === 'unlock'){
+    const sp = byId(id);
+    if (!sp || !plantVisible(sp) || state.stages[id] !== undefined) return;
+    if (state.coins < sp.unlock){ toast('水滴不足'); return; }
+    state.coins -= sp.unlock;
+    state.stages[id] = 0;
+    state.viewStages[id] = 0;
+    if (state.current === id) renderPlant();
+    toast('已解锁：' + sp.name);
+  } else if (act === 'upgrade'){
+    const sp = byId(id), st = state.stages[id];
+    if (sp === undefined || st === undefined || st >= 3) return;
+    const cost = UPGRADE_COST[st];
+    if (state.coins < cost){ toast('水滴不足'); return; }
+    state.coins -= cost;
+    state.stages[id] = st + 1;
+    state.viewStages[id] = st + 1;
+    if (state.current === id) renderPlant();
+    toast(sp.name + ' → ' + stageName(sp, st + 1));
+  } else if (act === 'switch'){
+    const sp = byId(id);
+    if (!sp || state.stages[id] === undefined) return;
+    state.current = id;
+    renderPlant();
+    toast('已切换：' + sp.name);
+  } else if (act === 'cycleStage'){
+    const sp = byId(id), max = state.stages[id];
+    if (!sp || max === undefined || max < 1) return;
+    const cur = viewStage(id);
+    const next = cur >= max ? 0 : cur + 1;   // 在 0..已解锁最高阶段之间循环
+    state.viewStages[id] = next;
+    if (state.current === id) renderPlant();
+  } else if (act === 'skin'){
+    const sk = SKINS.find(s => s.id === id);
+    if (!sk) return;
+    if (!state.ownedSkins[id]){
+      if (state.coins < sk.price){ toast('水滴不足'); return; }
+      state.coins -= sk.price;
+      state.ownedSkins[id] = true;
+      toast('已解锁外观：' + sk.name);
+    }
+    state.skin = id;
+    applySkin();
+    applyParts();        // 换肤时重绑 skinOverrides 贴图
+    renderPlant();
+    toast('已换上：' + sk.name);
+  }
+  updateWallet();
+  updateHint();
+  renderSheet();
+  flushSave();   // 购买/升级/切换后立即落盘
+}
+
+/* ============================================================
+   计时核心
+============================================================ */
+function spawnDrop(){
+  const d = document.createElement('div');
+  d.className = 'drop';
+  d.style.marginLeft = (-4 + (Math.random() * 8 - 4)).toFixed(1) + 'px';
+  let done = false;
+  const remove = () => { if (done) return; done = true; d.remove(); };
+  d.addEventListener('animationend', remove);
+  dropsBox.appendChild(d);
+  setTimeout(remove, 1600);
+}
+/* 墙钟结算：一次性推进 sec 秒。专注阶段计收益与统计，休息阶段只扣休息剩余。
+   返回 { gained, focusEnded, restEnded }；专注结束后多余秒数顺延进休息（最多一个休息周期）。 */
+function settleSeconds(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const res = { gained: 0, focusEnded: false, restEnded: false };
+  if (sec === 0) return res;
+  let left = sec;
+
+  if (state.phase === 'focus'){
+    const remain = state.mode === 'down' ? Math.max(0, state.downTotal - state.sessionSeconds) : left;
+    const focusSec = Math.min(left, remain);
+    const beforeMinute = Math.floor(state.lifetimeSeconds / 60);
+    state.lifetimeSeconds += focusSec;
+    state.sessionSeconds += focusSec;
+    addFocusSeconds(focusSec);
+    const afterMinute = Math.floor(state.lifetimeSeconds / 60);
+    if (afterMinute > beforeMinute){
+      res.gained = afterMinute - beforeMinute;
+      state.coins += res.gained;
+      updateWallet();
+      updateHint();
+    }
+    left -= focusSec;
+    if (state.mode === 'down' && state.sessionSeconds >= state.downTotal){
+      state.phase = 'rest';
+      state.restRemaining = REST_SECONDS;
+      res.focusEnded = true;
+    }
+  }
+
+  if (state.phase === 'rest' && left > 0){
+    state.restRemaining = Math.max(0, state.restRemaining - left);
+    if (state.restRemaining === 0){
+      state.phase = 'focus';
+      state.sessionSeconds = 0;
+      res.restEnded = true;
+    }
+  }
+  if (sheet.classList.contains('open') && (sheetMode === 'stats' || res.gained > 0)) renderSheet();
+  return res;
+}
+/* 今日专注时长与签到：当天首次产生专注即算签到，断签从 1 天重新计 */
+function addFocusSeconds(sec){
+  if (sec <= 0) return;
+  const today = todayKey();
+  if (state.stats.todayKey !== today){
+    state.stats.todayKey = today;
+    state.stats.todayFocusSeconds = 0;
+  }
+  state.stats.todayFocusSeconds += sec;
+  if (state.stats.lastCheckDate !== today){
+    state.stats.streak = state.stats.lastCheckDate === yesterdayKey() ? state.stats.streak + 1 : 1;
+    state.stats.lastCheckDate = today;
+  }
+}
+
+/* 启动时离线结算：按 lastTickAt 补算，上限 8 小时，只提示一次、不播动画 */
+function settleOffline(){
+  const now = Date.now();
+  if (!state.running){ state.lastTickAt = now; return; }
+  const rawSec = Math.floor(Math.max(0, now - state.lastTickAt) / 1000);
+  if (rawSec <= 0){ state.lastTickAt = now; return; }
+  const capped = rawSec > OFFLINE_CAP;
+  const res = settleSeconds(capped ? OFFLINE_CAP : rawSec);
+  state.lastTickAt = now;
+  if (res.gained > 0 || res.focusEnded || res.restEnded){
+    let msg = res.gained > 0 ? '离线期间获得 ' + res.gained + ' 水滴' : '欢迎回来';
+    if (res.focusEnded) msg += ' · 已进入休息';
+    if (res.restEnded) msg += ' · 休息已结束';
+    if (capped) msg += '（离线收益上限 8 小时）';
+    toast(msg);
+  }
+  flushSave();
+}
+
+/* 统一循环：墙钟计时 + 每秒刷新显示，不再另开 setInterval。
+   后台停摆后一次性补算全部经过秒数，显示回到前台立即跟上。 */
+let lastDisplaySec = -1;
+function loop(){
+  const now = Date.now();
+  if (state.running){
+    const sec = Math.floor(Math.max(0, now - state.lastTickAt) / 1000);
+    if (sec > 0){
+      const capped = sec > OFFLINE_CAP;
+      const applySec = capped ? OFFLINE_CAP : sec;
+      const res = settleSeconds(applySec);
+      /* 保留不足 1 秒的余量，避免逐个 rAF 帧反复结算 */
+      state.lastTickAt = capped ? now : state.lastTickAt + applySec * 1000;
+      if (applySec <= 2 && state.phase === 'focus') spawnDrop();   // 休息时不落水滴
+      scheduleSave();   // 今日专注秒数逐秒变化，交给节流写盘兜底
+      if (res.gained > 0) pulseWallet();
+      if (res.focusEnded || res.restEnded){
+        toast(res.focusEnded && res.restEnded ? '已完成专注与休息，开始新的专注'
+                                              : (res.focusEnded ? '专注完成，休息 5 分钟' : '休息结束，开始新的专注'));
+        flushSave();
+      }
+    }
+  } else {
+    /* 暂停期间持续刷新基准，恢复时才不会把暂停时长算进来 */
+    state.lastTickAt = now;
+  }
+  const displaySec = Math.floor(now / 1000);
+  if (displaySec !== lastDisplaySec){ lastDisplaySec = displaySec; renderTimes(); }
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+   事件
+============================================================ */
+document.querySelectorAll('.mode-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const m = btn.dataset.mode;
+    if (m === state.mode) return;
+    document.querySelectorAll('.mode-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    modePill.dataset.mode = m;
+    modeWrap.dataset.mode = m;   // 同步给外层：仅倒计时模式显示右侧时长切换图标
+    state.mode = m;
+    /* 切换正/倒计时不重置时间，也不自动启动：保持当前运行/暂停状态，计时仅由开始按钮控制 */
+    renderTimes();
+    toast(m === 'up' ? '切换为正计时' : '切换为 ' + Math.round(state.downTotal / 60) + ' 分钟倒计时');
+    flushSave();
+  });
+});
+/* 重置当前计时：会话归零；若处于休息阶段则一并退出，显示回到 00:00:00 */
+resetBtn.addEventListener('click', () => {
+  if (state.phase === 'rest'){ state.phase = 'focus'; state.restRemaining = 0; }
+  resetSession();
+  renderTimes();
+  toast('已重置计时');
+  flushSave();
+});
+/* 计时行恒在上、当前时间行恒在下；点击任一行仅做放大/缩小的平移滑动切换 */
+function applyBigRow(animate){
+  if (state.bigRow === 'timer'){
+    timerRow.classList.add('big'); timerRow.classList.remove('small');
+    clockRow.classList.add('small'); clockRow.classList.remove('big');
+  } else {
+    clockRow.classList.add('big'); clockRow.classList.remove('small');
+    timerRow.classList.add('small'); timerRow.classList.remove('big');
+  }
+  if (animate){
+    timerRow.classList.remove('grow','shrink');
+    clockRow.classList.remove('grow','shrink');
+    void timePanel.offsetWidth;
+    const big = state.bigRow === 'timer' ? timerRow : clockRow;
+    const small = state.bigRow === 'timer' ? clockRow : timerRow;
+    big.classList.add('grow');
+    small.classList.add('shrink');
+  }
+}
+function swapBigRow(which){
+  const next = which === 'timer' ? 'timer' : 'clock';
+  if (next === state.bigRow) return;
+  state.bigRow = next;
+  applyBigRow(true);
+  toast(state.bigRow === 'timer' ? '放大计时时间' : '放大当前时间');
+  flushSave();
+}
+timerRow.addEventListener('click', () => swapBigRow('timer'));
+clockRow.addEventListener('click', () => swapBigRow('clock'));
+playBtn.addEventListener('click', () => {
+  state.running = !state.running;
+  state.lastTickAt = Date.now();   // 重置墙钟基准，避免暂停/恢复时的时间跳变
+  updatePlayBtn();
+  flushSave();
+});
+shopBtn.addEventListener('click', () => {
+  state.hints.shopSeen = true;
+  updateHint();
+  flushSave();
+  openSheet('shop');
+});
+dexBtn.addEventListener('click', () => openSheet('dex'));
+gearBtn.addEventListener('click', () => openSheet('settings'));
+durBtn.addEventListener('click', () => openSheet('duration'));
+alertBubble.addEventListener('click', () => {
+  state.hints.mainSeen = true;
+  updateHint();
+  flushSave();
+});
+sheetClose.addEventListener('click', closeSheet);
+scrim.addEventListener('click', closeSheet);
+
+sheetBody.addEventListener('click', e => {
+  const nav = e.target.closest('[data-open]');
+  if (nav){ openSheet(nav.dataset.open); return; }
+  if (e.target.closest('[data-set="redeem"]')){ redeemCode(); return; }
+  if (sheetMode === 'settings' || sheetMode === 'duration'){
+    const chip = e.target.closest('.chip');
+    if (chip){ setCountdown(parseInt(chip.dataset.min, 10)); return; }
+    const apply = e.target.closest('[data-set="custom"]');
+    if (apply){ setCountdown(parseInt($('customMin').value, 10)); return; }
+    return;
+  }
+  const tab = e.target.closest('.tab');
+  if (tab){ shopTab = tab.dataset.tab; renderSheet(); return; }
+  const cycle = e.target.closest('.stage-cycle');
+  if (cycle){ handleAction('cycleStage', cycle.dataset.id); return; }
+  const btn = e.target.closest('.card-btn');
+  if (!btn || btn.disabled) return;
+  handleAction(btn.dataset.act, btn.dataset.id);
+});
+sheetBody.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'redeemInput'){ e.preventDefault(); redeemCode(); }
+});
+
+/* ============================================================
+   启动
+============================================================ */
+function init(){
+  /* 9.2：先读档并补齐状态，再做离线结算，最后渲染 */
+  applySave(loadSave());
+  settleOffline();
+  fitHourglass();
+  applySkin();
+  applyParts();          // 部件贴图：绑定所有插槽（留空/失败自动用内置矢量）
+  renderPlant();
+  renderTimes();
+  updateWallet();
+  updatePlayBtn();
+  updateHint();
+  updateDownNote();
+  applyBigRow(false);
+  modePill.dataset.mode = state.mode;
+  modeWrap.dataset.mode = state.mode;
+  /* 关键时机立即落盘 */
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+  window.addEventListener('beforeunload', flushSave);
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>
