@@ -49,10 +49,16 @@ body{
   flex-direction:column;
   padding:12px 12px 14px;
 }
+/* 电脑网页端：宽屏放宽容器，给沙漏 1.8 倍尺寸留足横向空间，
+   侧按钮仍贴舞台两侧，互不遮挡；窄屏沿用手机 460px 布局。 */
+@media (min-width:600px){
+  .app{max-width:560px;}
+}
 
 /* ============ 顶栏 ============ */
 .topbar{
   flex:none;
+  position:relative;z-index:20; /* 始终盖在舞台之上，沙漏缩放时不会挡住设置/钱包 */
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
@@ -124,9 +130,11 @@ body{
 }
 .side-btn .shop-alert.show{opacity:1;transform:scale(1);}
 
+/* 沙漏以 200×313 为基准，唯一缩放来源是 --hg-scale（由 fitHourglass 按可用空间计算）。
+   不再叠加固定 scale(1.8)，避免二次放大后溢出舞台遮挡顶栏与两侧按钮。 */
 .hourglass{
   position:relative;
-  transform:scale(1.8);
+  transform:scale(var(--hg-scale,1.8));
   transform-origin:center center;
   width:200px;
   height:313px;
@@ -249,8 +257,8 @@ body{
 .neck-btn{
   position:absolute;
   left:50%;top:51.5%;
-  /* 反向缩放，与侧边按钮同尺寸 */
-  transform:translate(-50%,-50%) scale(.5556);
+  /* 反向缩放：抵消沙漏缩放，与侧边按钮同尺寸（1 / 1.8 = .5556） */
+  transform:translate(-50%,-50%) scale(var(--hg-inv,.5556));
   width:var(--ctrl-size);height:var(--ctrl-size);aspect-ratio:1;
   border:none;background:transparent;padding:0;cursor:pointer;
   z-index:7;color:var(--stroke);
@@ -1003,7 +1011,6 @@ function resetSession(){
 ============================================================ */
 const $ = id => document.getElementById(id);
 const hourglass = $('hourglass');
-const hgSvg = hourglass.querySelector('.hg-svg');
 const plantSlot = $('plantSlot');
 const restText  = $('restText');
 const waterWaves = $('waterWaves');
@@ -1258,18 +1265,17 @@ function renderPlant(){
     plantSlot.appendChild(makeImg());
   });
 }
+/* 电脑网页端适配：沙漏以 200×313 基准等比缩放，唯一缩放系数写入 --hg-scale。
+   宽度按舞台全宽 +40px 计算（不扣除两侧按钮），高度留 6px 上下安全区；
+   不设放大上限，由可用空间完全决定缩放；顶栏靠 z-index 兜底不被遮挡。 */
 function fitHourglass(){
   const stage = $('stage');
-  const availW = stage.clientWidth - 150;
-  const availH = stage.clientHeight - 6;
-  const ratio = 300 / 470;
-  let H = availH, W = H * ratio;
-  if (W > availW){ W = availW; H = W / ratio; }
-  const fw = Math.max(140, W), fh = Math.max(219, H);
-  hourglass.style.width = fw + 'px';
-  hourglass.style.height = fh + 'px';
-  hgSvg.style.width = fw + 'px';
-  hgSvg.style.height = fh + 'px';
+  const availW = Math.max(120, stage.clientWidth + 40);
+  const availH = Math.max(160, stage.clientHeight - 12); /* 上下各留 6px */
+  const scale = Math.min(availW / 200, availH / 313);
+  const s = Math.max(0.5, scale);
+  document.documentElement.style.setProperty('--hg-scale', s.toFixed(4));
+  document.documentElement.style.setProperty('--hg-inv', (1 / s).toFixed(4));
 }
 if (window.ResizeObserver) new ResizeObserver(fitHourglass).observe(document.querySelector('.stage'));
 window.addEventListener('resize', fitHourglass);
